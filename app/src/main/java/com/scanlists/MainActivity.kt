@@ -2,6 +2,7 @@ package com.scanlists
 
 import android.Manifest
 import android.content.ContentUris
+import android.content.Context
 import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -14,6 +15,7 @@ import android.provider.MediaStore
 import android.provider.Settings
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
+import android.view.inputmethod.InputMethodManager
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -99,10 +101,10 @@ class MainActivity : AppCompatActivity() {
         // прячет экранную клавиатуру (режим сканера: ввод идёт от аппаратного сканера)
         @JavascriptInterface
         fun hideKb() {
-            runOnUiThread {
-                val imm = getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
-                imm.hideSoftInputFromWindow(web.windowToken, 0)
-            }
+            this@MainActivity.runOnUiThread(Runnable {
+                val imm: InputMethodManager? = this@MainActivity.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+                imm?.hideSoftInputFromWindow(this@MainActivity.web.windowToken, 0)
+            })
         }
 
         @JavascriptInterface
@@ -133,7 +135,10 @@ class MainActivity : AppCompatActivity() {
                     "${MediaStore.Downloads.DISPLAY_NAME}=? AND ${MediaStore.Downloads.RELATIVE_PATH}=?",
                     arrayOf(name, rel), null
                 )?.use { c -> if (c.moveToFirst()) ContentUris.withAppendId(base, c.getLong(0)) else null }
-                if (uri != null && contentResolver.delete(uri, null, null) > 0) done = true
+                if (uri != null) {
+                    val n: Int = this@MainActivity.contentResolver.delete(uri, null, null)
+                    if (n > 0) done = true
+                }
             } catch (e: Exception) { }
             return if (done) "ok" else "none"
         }

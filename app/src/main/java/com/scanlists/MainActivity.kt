@@ -134,7 +134,7 @@ class MainActivity : AppCompatActivity() {
                     base, arrayOf(MediaStore.Downloads._ID),
                     "${MediaStore.Downloads.DISPLAY_NAME}=? AND ${MediaStore.Downloads.RELATIVE_PATH}=?",
                     arrayOf(name, rel), null
-                )?.use { c -> if (c.moveToFirst()) ContentUris.withAppendId(base, c.getLong(0)) else null }
+                )?.use { c -> if (c.moveToFirst()) ContentUris.withAppendedId(base, c.getLong(0)) else null }
                 if (uri != null) {
                     val n: Int = this@MainActivity.contentResolver.delete(uri, null, null)
                     if (n > 0) done = true
